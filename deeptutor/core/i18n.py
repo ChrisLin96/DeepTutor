@@ -4,12 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
+from deeptutor.i18n.languages import normalize_supported_language
+
 
 def _parse_language(language: str | None) -> str:
-    raw = (language or "en").strip().lower()
-    if raw.startswith("zh") or raw in {"cn", "chinese"}:
-        return "zh"
-    return "en"
+    return normalize_supported_language(language)
 
 
 _MESSAGES: dict[str, dict[str, str]] = {
@@ -58,6 +57,29 @@ _MESSAGES: dict[str, dict[str, str]] = {
         "sandbox.command_blocked": "错误：命令被安全防护拦截（匹配危险模式）。",
         "sandbox.disabled_for_account": "你的账号已禁用代码执行。",
         "sandbox.no_backend": "没有可用的沙箱后端",
+    },
+    "es": {
+        "api.content_required": "el contenido es obligatorio",
+        "api.invalid_channels_config": "La configuración de canales no es válida",
+        "api.partner_already_exists": "El compañero '{name}' ya existe",
+        "api.partner_not_found": "No se ha encontrado el compañero",
+        "api.partner_not_found_or_not_running": "No se ha encontrado el compañero o no está en ejecución",
+        "api.partner_not_running": "El compañero no está en ejecución",
+        "api.partner_stopped_start_required": "El compañero está detenido. Inícialo antes de chatear.",
+        "api.persona_already_exists": "La persona ya existe: {name}",
+        "api.persona_name_required": "El nombre de la persona es obligatorio",
+        "api.persona_not_found": "No se ha encontrado la persona: {name}",
+        "api.soul_already_exists": "El perfil '{name}' ya existe",
+        "api.soul_content_empty": "El contenido del perfil personalizado está vacío",
+        "api.soul_library_not_found": "No se ha encontrado el perfil '{name}' en la biblioteca",
+        "api.soul_not_found": "No se ha encontrado el perfil",
+        "api.tool_not_found": "No se ha encontrado la herramienta '{name}'",
+        "mcp.configure_command_or_url": "Servidor {name!r}: configura un comando (stdio) o una URL.",
+        "mcp.configure_before_testing": "Configura un comando (stdio) o una URL antes de probar.",
+        "mcp.server_error": "Servidor {name!r}: {error}",
+        "sandbox.command_blocked": "Error: el comando ha sido bloqueado por la protección de seguridad.",
+        "sandbox.disabled_for_account": "La ejecución de código está desactivada para tu cuenta.",
+        "sandbox.no_backend": "no hay ningún entorno aislado disponible",
     },
 }
 

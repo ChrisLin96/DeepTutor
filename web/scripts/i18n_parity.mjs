@@ -20,7 +20,8 @@ function flattenKeys(obj, prefix = "") {
   if (!obj || typeof obj !== "object") return keys;
   for (const [k, v] of Object.entries(obj)) {
     const next = prefix ? `${prefix}.${k}` : k;
-    if (v && typeof v === "object" && !Array.isArray(v)) keys.push(...flattenKeys(v, next));
+    if (v && typeof v === "object" && !Array.isArray(v))
+      keys.push(...flattenKeys(v, next));
     else keys.push(next);
   }
   return keys;
@@ -33,53 +34,64 @@ function toRel(p, root) {
 const webRoot = path.resolve(process.cwd());
 const localesRoot = path.join(webRoot, "locales");
 const enRoot = path.join(localesRoot, "en");
-const zhRoot = path.join(localesRoot, "zh");
 
-if (!fs.existsSync(enRoot) || !fs.existsSync(zhRoot)) {
-  console.error(`[i18n:parity] Missing locales roots: ${enRoot} or ${zhRoot}`);
+if (!fs.existsSync(enRoot)) {
+  console.error(`[i18n:parity] Missing source locale root: ${enRoot}`);
   process.exit(2);
 }
 
-const enFiles = listJsonFiles(enRoot).map((p) => toRel(p, enRoot)).sort();
-const zhFiles = listJsonFiles(zhRoot).map((p) => toRel(p, zhRoot)).sort();
-
-const missingInZh = enFiles.filter((f) => !zhFiles.includes(f));
-const extraInZh = zhFiles.filter((f) => !enFiles.includes(f));
-
+const enFiles = listJsonFiles(enRoot)
+  .map((p) => toRel(p, enRoot))
+  .sort();
 let ok = true;
-if (missingInZh.length) {
-  ok = false;
-  console.error("[i18n:parity] Missing zh files:");
-  for (const f of missingInZh) console.error(`- ${f}`);
-}
-if (extraInZh.length) {
-  ok = false;
-  console.error("[i18n:parity] Extra zh files:");
-  for (const f of extraInZh) console.error(`- ${f}`);
-}
+const localeNames = fs
+  .readdirSync(localesRoot, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && entry.name !== "en")
+  .map((entry) => entry.name)
+  .sort();
 
-for (const rel of enFiles) {
-  if (!zhFiles.includes(rel)) continue;
-  const enPath = path.join(enRoot, rel);
-  const zhPath = path.join(zhRoot, rel);
-  const enJson = loadJson(enPath);
-  const zhJson = loadJson(zhPath);
-  const enKeys = new Set(flattenKeys(enJson));
-  const zhKeys = new Set(flattenKeys(zhJson));
+for (const locale of localeNames) {
+  const localeRoot = path.join(localesRoot, locale);
+  const localeFiles = listJsonFiles(localeRoot)
+    .map((p) => toRel(p, localeRoot))
+    .sort();
+  const missingFiles = enFiles.filter((file) => !localeFiles.includes(file));
+  const extraFiles = localeFiles.filter((file) => !enFiles.includes(file));
 
-  const missingKeys = [...enKeys].filter((k) => !zhKeys.has(k)).sort();
-  const extraKeys = [...zhKeys].filter((k) => !enKeys.has(k)).sort();
-
-  if (missingKeys.length || extraKeys.length) {
+  if (missingFiles.length || extraFiles.length) {
     ok = false;
-    console.error(`[i18n:parity] Key mismatch in ${rel}`);
-    if (missingKeys.length) {
-      console.error("  Missing zh keys:");
-      for (const k of missingKeys) console.error(`  - ${k}`);
+    if (missingFiles.length) {
+      console.error(`[i18n:parity] Missing ${locale} files:`);
+      for (const file of missingFiles) console.error(`- ${file}`);
     }
-    if (extraKeys.length) {
-      console.error("  Extra zh keys:");
-      for (const k of extraKeys) console.error(`  - ${k}`);
+    if (extraFiles.length) {
+      console.error(`[i18n:parity] Extra ${locale} files:`);
+      for (const file of extraFiles) console.error(`- ${file}`);
+    }
+  }
+
+  for (const rel of enFiles) {
+    if (!localeFiles.includes(rel)) continue;
+    const enKeys = new Set(flattenKeys(loadJson(path.join(enRoot, rel))));
+    const localeKeys = new Set(
+      flattenKeys(loadJson(path.join(localeRoot, rel))),
+    );
+    const missingKeys = [...enKeys]
+      .filter((key) => !localeKeys.has(key))
+      .sort();
+    const extraKeys = [...localeKeys].filter((key) => !enKeys.has(key)).sort();
+
+    if (missingKeys.length || extraKeys.length) {
+      ok = false;
+      console.error(`[i18n:parity] Key mismatch in ${locale}/${rel}`);
+      if (missingKeys.length) {
+        console.error(`  Missing ${locale} keys:`);
+        for (const key of missingKeys) console.error(`  - ${key}`);
+      }
+      if (extraKeys.length) {
+        console.error(`  Extra ${locale} keys:`);
+        for (const key of extraKeys) console.error(`  - ${key}`);
+      }
     }
   }
 }

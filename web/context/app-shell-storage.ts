@@ -1,6 +1,9 @@
 "use client";
 
-export type AppLanguage = "en" | "zh";
+import { normalizeLanguage, type AppLanguage } from "@/i18n/languages";
+
+export type { AppLanguage } from "@/i18n/languages";
+export { normalizeLanguage } from "@/i18n/languages";
 
 export const ACTIVE_SESSION_STORAGE_KEY = "deeptutor.activeSessionId.tab";
 export const LANGUAGE_STORAGE_KEY = "deeptutor-language";
@@ -58,12 +61,6 @@ export const ACTIVE_SESSION_EVENT = "deeptutor:active-session";
 export const LANGUAGE_EVENT = "deeptutor:language";
 export const SIDEBAR_COLLAPSED_EVENT = "deeptutor:sidebar-collapsed";
 export const CODE_BLOCK_SETTINGS_EVENT = "deeptutor:code-block-settings";
-
-export function normalizeLanguage(
-  value: string | null | undefined,
-): AppLanguage {
-  return value === "zh" ? "zh" : "en";
-}
 
 export function readStoredLanguage(): AppLanguage {
   if (typeof window === "undefined") return "en";
