@@ -43,8 +43,7 @@ type SourceTab = "knowledge" | "notebooks" | "questions" | "chats";
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
 type ParentSelection<TChild extends string | number> =
-  | { mode: "all" }
-  | { mode: "subset"; ids: Set<TChild> };
+  { mode: "all" } | { mode: "subset"; ids: Set<TChild> };
 
 type ParentMap<
   TParent extends string | number,
@@ -383,7 +382,9 @@ export default function BookCreator({
         nbCount === 1
           ? "{{count}} notebook record"
           : "{{count}} notebook records",
-        { count: nbCount },
+        {
+          count: nbCount,
+        },
       ),
     });
   }
@@ -400,7 +401,9 @@ export default function BookCreator({
       icon: MessagesSquare,
       label: t(
         chatCount === 1 ? "{{count}} chat item" : "{{count}} chat items",
-        { count: chatCount },
+        {
+          count: chatCount,
+        },
       ),
     });
   }
@@ -718,7 +721,7 @@ export default function BookCreator({
                   value={language}
                   onChange={(e) => {
                     languageTouchedRef.current = true;
-                    setLanguage(e.target.value as "en" | "zh");
+                    setLanguage(e.target.value as typeof appLanguage);
                   }}
                   className="ml-1 rounded-md border border-[var(--border)] bg-[var(--background)] px-1.5 py-0.5 text-xs text-[var(--foreground)]"
                 >
