@@ -64,12 +64,18 @@ interface AppShellContextValue {
 
 const AppShellContext = createContext<AppShellContextValue | null>(null);
 
-export function AppShellProvider({ children }: { children: React.ReactNode }) {
+export function AppShellProvider({
+  children,
+  initialLanguage,
+}: React.PropsWithChildren<{
+  initialLanguage?: AppLanguage | null;
+}>) {
   const [theme, setThemeState] = useState<Theme>(() => {
     return getStoredTheme() ?? getSystemTheme();
   });
-  // Always start with "en" to match SSR; hydrate from localStorage after mount
-  const [language, setLanguageState] = useState<AppLanguage>("en");
+  const [language, setLanguageState] = useState<AppLanguage>(
+    initialLanguage ?? "en",
+  );
   const [activeSessionId, setActiveSessionIdState] = useState<string | null>(
     () => readStoredActiveSessionId(),
   );
@@ -86,13 +92,19 @@ export function AppShellProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // Hydrate client-only preferences after SSR-safe first render.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLanguageState(readStoredLanguage());
+    if (initialLanguage) {
+      writeStoredLanguage(initialLanguage);
+    } else {
+      // The backend may be briefly unavailable during startup. Preserve the
+      // previous local cache as a client-only fallback in that case.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLanguageState(readStoredLanguage());
+    }
     setSidebarCollapsedState(readStoredSidebarCollapsed());
     setCodeBlockThemeState(readStoredCodeBlockTheme());
     setCodeBlockShowLineNumbersState(readStoredCodeBlockShowLineNumbers());
     setCodeBlockWrapLongLinesState(readStoredCodeBlockWrapLongLines());
-  }, []);
+  }, [initialLanguage]);
 
   useEffect(() => {
     return subscribeToThemeChanges((nextTheme) => {
